@@ -12,7 +12,7 @@
   "d1_databases": [{ "binding": "DB" }],
   "send_email": [{ "name": "EMAIL" }],
   // LIVE "0" shows "opening soon" to everyone without the private preview link. "1" opens the site.
-  "vars": { "LIVE": "0", "PREVIEW": "pv-ab5fc0a1f2c87b90", "OWNER": "matchamcat@gmail.com" },
+  "vars": { "LIVE": "1", "PREVIEW": "pv-ab5fc0a1f2c87b90", "OWNER": "matchamcat@gmail.com" },
   "triggers": { "crons": ["0 * * * *"] },
   "observability": { "enabled": true }
 }
