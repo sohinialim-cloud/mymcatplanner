@@ -1,0 +1,18 @@
+{
+  "name": "mymcatplanner",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "mymcatplanner.com", "custom_domain": true },
+    { "pattern": "www.mymcatplanner.com", "custom_domain": true }
+  ],
+  "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/*", "!/i/*", "!/*.woff2", "!/*.jpg"] },
+  "d1_databases": [{ "binding": "DB" }],
+  "send_email": [{ "name": "EMAIL" }],
+  // LIVE "0" shows "opening soon" to everyone without the private preview link. "1" opens the site.
+  "vars": { "LIVE": "0", "PREVIEW": "pv-ab5fc0a1f2c87b90", "OWNER": "matchamcat@gmail.com" },
+  "triggers": { "crons": ["0 * * * *"] },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,2 @@
+/* © 2026 matcha.mcat. All rights reserved. */
+window.SITE={gumroad:"",async api(a,o,n){let t;try{t=await fetch("/api/"+o,{method:a,headers:n?{"content-type":"application/json"}:{},body:n?JSON.stringify(n):void 0})}catch{throw new Error("You’re offline. Try again in a bit.")}const r=await t.json().catch(()=>({}));if(!t.ok)throw Object.assign(new Error(r.error||"Something went wrong. Try again."),{status:t.status});return r}};
