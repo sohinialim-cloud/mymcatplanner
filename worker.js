@@ -95,7 +95,10 @@ async function api(q,env,path){
  if(path==='/api/plan'&&m==='GET'){const p=await env.DB.prepare('SELECT json,at FROM plans WHERE uid=?').bind(u.id).first();return J(p||{json:null,at:0})}
  if(path==='/api/plan'&&m==='PUT'){const b=await read(q,14e5);if(typeof b.json!=='string'||b.json.length>9e5||!Number.isFinite(b.at))return J({error:'bad plan'},400);if(b.ics!=null&&!goodIcs(b.ics))return J({error:'bad calendar'},400);
   if(!await limit(env,'pl:'+u.id,400,36e5))return J({error:'slow down'},429);
-  const r=await env.DB.prepare('INSERT INTO plans(uid,json,at,ics,meta) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(uid) DO UPDATE SET json=?2,at=?3,ics=COALESCE(?4,ics),meta=COALESCE(?5,meta) WHERE ?3>=at').bind(u.id,b.json,b.at,b.ics??null,b.meta?JSON.stringify(b.meta).slice(0,3e5):null).run();return J({ok:1,kept:!r.meta.changes,...(payOn(env)?{open:(await access(env,u,now)).open}:{})})}
+  const r=await env.DB.prepare('INSERT INTO plans(uid,json,at,ics,meta) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(uid) DO UPDATE SET json=?2,at=?3,ics=COALESCE(?4,ics),meta=COALESCE(?5,meta) WHERE CASE WHEN ?6 IS NULL THEN ?3>=at ELSE ?6=at END').bind(u.id,b.json,b.at,b.ics??null,b.meta?JSON.stringify(b.meta).slice(0,3e5):null,Number.isFinite(b.base)?b.base:null).run();
+  // another device saved in between: hand back its copy so this one can put the two together
+  if(!r.meta.changes&&Number.isFinite(b.base)){const p=await env.DB.prepare('SELECT json,at FROM plans WHERE uid=?').bind(u.id).first();if(p&&p.json!==b.json)return J({error:'newer',...p},409)}
+  return J({ok:1,kept:!r.meta.changes,...(payOn(env)?{open:(await access(env,u,now)).open}:{})})}
  if(path==='/api/pay'&&m==='POST'){if(!payOn(env))return J({error:'Payments aren’t open yet.'},404);const kind=(await read(q,500)).kind==='once'?'once':'month';if(!await limit(env,'py:'+u.id,12,36e5))return J({error:'Too many tries. Wait an hour and try again.'},429);
   const a=await access(env,u,now,true),w=a.w;if(a.paid)return J({error:'You already have everything. Refresh the page if something looks locked.'},409);
   if(w.sub&&/^(past_due|unpaid)$/.test(w.status))return w.fix?J({url:w.fix}):J({error:'Your last payment is still being sorted out. Check your email from Stripe.'},409);
