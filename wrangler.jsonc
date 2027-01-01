@@ -10,6 +10,9 @@
   ],
   "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/*", "!/i/*", "!/*.woff2", "!/*.jpg"] },
   "d1_databases": [{ "binding": "DB" }],
+  // lets friends be in the same world at the same time (works on the free plan too)
+  "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
   "send_email": [{ "name": "EMAIL" }],
   // LIVE "0" shows "opening soon" to everyone without the private preview link. "1" opens the site.
   "vars": { "LIVE": "1", "PAY": "1", "SALE_END": "2027-01-11T05:00:00Z", "GOOGLE_ID": "570909920497-gsb36bqdg7l0cpd726splf0hiaeon9qk.apps.googleusercontent.com", "PREVIEW": "pv-ab5fc0a1f2c87b90", "OWNER": "matchamcat@gmail.com" },
